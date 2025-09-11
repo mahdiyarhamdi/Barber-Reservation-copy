@@ -87,7 +87,7 @@ test-web: ## Run web tests
 	cd apps/web && npm test
 
 test-api: ## Run API tests
-	cd apps/api && poetry run pytest
+	cd apps/api && PYTHONPATH=/Users/sedmahdiyar/Desktop/Barber\ Reservation/apps/api:$$PYTHONPATH python3 -m pytest
 
 # Lint and format commands
 lint: ## Run linting for all projects
