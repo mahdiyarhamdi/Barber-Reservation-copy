@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.settings import settings
 from app.api.v1.routes import router as api_router
 from app.api.v1.auth import router as auth_router
+from app.api.v1.slots import router as slots_router
 
 app = FastAPI(
     title=settings.project_name,
@@ -21,6 +22,7 @@ app.add_middleware(
 # Include routers
 app.include_router(api_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api")
+app.include_router(slots_router, prefix="/api")
 
 # Root health check
 @app.get("/healthz")
