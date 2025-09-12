@@ -7,7 +7,7 @@ from sqlalchemy.orm import sessionmaker
 from app.main import app
 from app.db.base import Base
 from app.db.session import get_db
-from app.db.models import User, AuditLog
+from app.db.models import User, AuditLog, RoleEnum
 from app.core.security import get_password_hash, create_access_token
 from app.api.deps import get_current_user, role_required
 from app.core.settings import settings
@@ -252,7 +252,7 @@ class TestRBAC:
         test_router = APIRouter()
         
         @test_router.get("/admin-or-barber")
-        async def admin_or_barber_endpoint(user: User = Depends(role_required("admin", "barber"))):
+        async def admin_or_barber_endpoint(user: User = Depends(role_required([RoleEnum.admin, RoleEnum.barber]))):
             return {"message": f"{user.role} access granted"}
         
         # Add test router to app temporarily

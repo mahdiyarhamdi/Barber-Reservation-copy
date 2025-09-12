@@ -59,7 +59,6 @@ class User(Base, TimestampMixin):
     # Relationships
     bookings = relationship("Booking", foreign_keys="Booking.user_id", back_populates="user")
     created_bookings = relationship("Booking", foreign_keys="Booking.created_by", back_populates="creator")
-    cancelled_bookings = relationship("Booking", foreign_keys="Booking.cancelled_by", back_populates="canceller")
     waitlist_entries = relationship("Waitlist", back_populates="user")
     audit_logs = relationship("AuditLog", back_populates="actor")
     day_locks = relationship("DayLock", back_populates="locked_by_user")
@@ -77,14 +76,14 @@ class Booking(Base, TimestampMixin):
     
     # Audit fields
     created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
-    cancelled_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    cancelled_by = Column(String(32), nullable=True)  # 'user' or 'admin'
     cancelled_at = Column(TIMESTAMP(timezone=True), nullable=True)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], back_populates="bookings")
     creator = relationship("User", foreign_keys=[created_by], back_populates="created_bookings")
-    canceller = relationship("User", foreign_keys=[cancelled_by], back_populates="cancelled_bookings")
     audit_logs = relationship("AuditLog", back_populates="booking")
+    email_outbox = relationship("EmailOutbox", back_populates="booking")
 
 
 class Waitlist(Base, TimestampMixin):
@@ -142,6 +141,11 @@ class EmailOutbox(Base, TimestampMixin):
     sent_at = Column(TIMESTAMP(timezone=True), nullable=True)
     status = Column(SQLEnum(EmailStatus), default=EmailStatus.pending, nullable=False)
     last_error = Column(Text, nullable=True)
+    dedupe_key = Column(Text, nullable=True)
+    booking_id = Column(Integer, ForeignKey("bookings.id"), nullable=True, index=True)
+
+    # Relationships
+    booking = relationship("Booking", back_populates="email_outbox")
 
 
 class BookingHold(Base, TimestampMixin):

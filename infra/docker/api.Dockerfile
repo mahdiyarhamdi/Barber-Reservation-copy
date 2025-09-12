@@ -20,7 +20,11 @@ RUN pip install \
     alembic==1.14.0 \
     psycopg[binary]==3.2.3 \
     pydantic-settings==2.6.1 \
-    python-dotenv==1.0.1
+    python-dotenv==1.0.1 \
+    passlib[bcrypt]==1.7.4 \
+    python-jose[cryptography]==3.3.0 \
+    apscheduler==3.10.4 \
+    prometheus-client==0.21.1
 
 # Create non-root user
 RUN groupadd -r appuser && useradd -r -g appuser appuser

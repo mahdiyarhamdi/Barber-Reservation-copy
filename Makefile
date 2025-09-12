@@ -57,6 +57,9 @@ logs-api: ## Show logs for api service
 logs-db: ## Show logs for database service
 	docker compose -f infra/compose.yml -f infra/compose.override.yml logs -f db
 
+logs-scheduler: ## Show logs for scheduler service
+	docker compose -f infra/compose.yml -f infra/compose.override.yml logs -f scheduler
+
 # Database commands
 db-migrate: ## Run database migrations
 	docker compose --profile dev -f infra/compose.yml -f infra/compose.override.yml exec api alembic upgrade head
@@ -114,12 +117,28 @@ format-check: ## Check code formatting
 	@echo "Checking API formatting..."
 	cd apps/api && poetry run black --check .
 
+# Worker commands
+worker-up: ## Start scheduler service
+	docker compose --profile dev -f infra/compose.yml -f infra/compose.override.yml up -d scheduler
+
+worker-logs: ## Show scheduler logs
+	docker compose -f infra/compose.yml -f infra/compose.override.yml logs -f scheduler
+
+worker-down: ## Stop scheduler service
+	docker compose -f infra/compose.yml -f infra/compose.override.yml stop scheduler
+
+worker-metrics: ## Check worker metrics
+	@echo "Checking worker metrics..."
+	@curl -s http://localhost:9108/metrics | grep worker_ || echo "Worker metrics not available"
+
 # Health check commands
 health: ## Check health of all services
 	@echo "Checking API health..."
 	@curl -s http://localhost:8000/healthz | jq . || echo "API not responding"
 	@echo "Checking Web health..."
 	@curl -s http://localhost:3000/api/healthz | jq . || echo "Web not responding"
+	@echo "Checking Scheduler health..."
+	@docker compose -f infra/compose.yml -f infra/compose.override.yml exec scheduler test -f /tmp/worker.live && echo "Scheduler is live" || echo "Scheduler not live"
 
 # Clean up commands
 clean: ## Clean up Docker resources

@@ -5,7 +5,7 @@ from jose import JWTError, jwt
 from typing import List
 
 from app.db.session import get_db
-from app.db.models import User
+from app.db.models import User, RoleEnum
 from app.core.security import ALGORITHM
 from app.core.settings import settings
 
@@ -45,7 +45,7 @@ def get_current_user(
     return user
 
 
-def role_required(*allowed_roles: str):
+def role_required(allowed_roles: List[RoleEnum]):
     """Dependency factory that requires specific roles."""
     
     def role_dependency(current_user: User = Depends(get_current_user)) -> User:
@@ -60,6 +60,6 @@ def role_required(*allowed_roles: str):
 
 
 # Convenience dependencies
-require_admin = Depends(role_required("admin"))
-require_barber = Depends(role_required("barber"))
-require_admin_or_barber = Depends(role_required("admin", "barber"))
+require_admin = Depends(role_required([RoleEnum.admin]))
+require_barber = Depends(role_required([RoleEnum.barber]))
+require_admin_or_barber = Depends(role_required([RoleEnum.admin, RoleEnum.barber]))

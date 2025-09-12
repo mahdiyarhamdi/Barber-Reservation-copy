@@ -39,12 +39,14 @@ class Settings(BaseSettings):
     # CORS
     cors_origins: list[str] = Field(default=["http://localhost:3000"])
     
-    # SMTP (برای آینده)
+    # Email/SMTP
     email_host: str = Field(default="localhost")
     email_port: int = Field(default=1025)
     email_user: str = Field(default="")
     email_pass: str = Field(default="")
     email_from: str = Field(default="Barber <no-reply@local.test>")
+    email_use_tls: bool = Field(default=False)
+    email_use_ssl: bool = Field(default=False)
     
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -64,7 +66,7 @@ class Settings(BaseSettings):
     
     @property
     def database_url(self) -> str:
-        return f"postgresql://{self.postgres_user}:{self.postgres_password}@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+        return f"postgresql+psycopg://{self.postgres_user}:{self.postgres_password}@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
     
     class Config:
         env_file = ".env"

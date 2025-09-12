@@ -41,6 +41,42 @@ services:
       - dev
       - prod
 
+  scheduler:
+    build:
+      context: ..
+      dockerfile: infra/docker/api.Dockerfile
+    command: ["python", "-m", "app.workers.runner"]
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${DB_NAME:-barber_reservation}
+      POSTGRES_USER: ${DB_USER:-app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme123}
+      DISPATCH_INTERVAL_SECONDS: 60
+      RECONCILE_INTERVAL_MINUTES: 5
+      RECONCILE_LOOKAHEAD_DAYS: 7
+      METRICS_PORT: 9108
+      SCHEDULER_TIMEZONE: UTC
+      DISPATCH_ENABLED: "true"
+      RECONCILE_ENABLED: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+    networks:
+      - app_net
+    ports:
+      - "${PORT_METRICS:-9108}:9108"
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/worker.live"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    profiles:
+      - dev
+      - prod
+
   web:
     build:
       context: ..

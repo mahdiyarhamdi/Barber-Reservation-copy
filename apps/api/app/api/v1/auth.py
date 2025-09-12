@@ -54,7 +54,7 @@ async def login(request: LoginRequest, db: Session = Depends(get_db)):
         audit(db, "login_failed", meta={"username": request.username, "reason": "user_not_found_or_inactive"})
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid credentials"
+            detail="نام کاربری یا رمز عبور اشتباه است"
         )
     
     # Verify password
@@ -63,7 +63,7 @@ async def login(request: LoginRequest, db: Session = Depends(get_db)):
         audit(db, "login_failed", meta={"username": request.username, "user_id": user.id, "reason": "wrong_password"})
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid credentials"
+            detail="نام کاربری یا رمز عبور اشتباه است"
         )
     
     # Create access token
